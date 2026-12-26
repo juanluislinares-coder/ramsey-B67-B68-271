@@ -1,0 +1,97 @@
+# Comprobador de libros de 270 vértices · S1N-PROG.
+# Ejecutar desde la carpeta de los dos conjuntos. Sin bibliotecas de Ramsey.
+cifras(1080)
+define exigir(valor,motivo):
+    si no valor:
+        muestra ["RECHAZADO",motivo]
+        termina(2)
+define vector(n):
+    sea v=[]
+    para i de 1 a n:
+        agrega(v,0)
+    devuelve v
+define conjunto(f,etiqueta,peso):
+    sea v=vector(135)
+    sea n=0
+    sea primero=1
+    para linea en parte(texto_archivo(f),"\n"):
+        para t en parte(linea," "):
+            si t=="":
+                sigue
+            si primero==1 y t==etiqueta:
+                primero=0
+                sigue
+            primero=0
+            sea i=numero(t)
+            exigir(i>=0 y i<135 y texto(i)==t,"residuo invalido")
+            exigir(v[i]==0,"residuo repetido")
+            v[i]=1
+            n=n+1
+    exigir(n==peso,"peso incorrecto")
+    devuelve v
+sea interior=conjunto("A_R204165_m135.txt","A",66)
+sea cruce=conjunto("B_CERO_270.txt","B",67)
+exigir(interior[0]==0,"lazo en A")
+para i de 1 a 134:
+    exigir(interior[i]==interior[135-i],"A asimetrica")
+# 1 rojo, 0 azul. Se construyen las dos direcciones por separado.
+sea m=[]
+para i de 0 a 269:
+    sea fila=[]
+    para j de 0 a 269:
+        sea valor=-1
+        si i!=j:
+            si i//135==j//135:
+                valor=interior[(270+j-i)%135]
+                si i>=135:
+                    valor=1-valor
+            si no:
+                valor=cruce[abs(j-i)%135]
+        agrega(fila,valor)
+    agrega(m,fila)
+sea hist=[vector(269),vector(269)]
+sea total=[0,0]
+sea maximos=[0,0]
+sea exceso=[0,0]
+sea alcanzan=[0,0]
+sea grados=[0,0]
+para i de 0 a 269:
+    sea gr=0
+    para j de 0 a 269:
+        exigir(m[i][j]==m[j][i],"simetria de aristas")
+        si i==j:
+            exigir(m[i][j]==-1,"diagonal")
+            sigue
+        sea color=m[i][j]
+        exigir(color==0 o color==1,"color invalido")
+        gr=gr+color
+        si j<i:
+            sigue
+        sea paginas=0
+        para k de 0 a 269:
+            si k!=i y k!=j y m[i][k]==color y m[j][k]==color:
+                paginas=paginas+1
+        total[color]=total[color]+1
+        hist[color][paginas]=hist[color][paginas]+1
+        si paginas>maximos[color]:
+            maximos[color]=paginas
+        sea limite=67-color
+        si paginas==limite:
+            alcanzan[color]=alcanzan[color]+1
+        si paginas>limite:
+            exceso[color]=exceso[color]+paginas-limite
+    exigir(gr==133+2*(i//135),"grado")
+    grados[i//135]=gr
+exigir(total[0]+total[1]==36315,"numero de aristas")
+muestra ["grados rojos por bloque",grados]
+para color en [1,0]:
+    sea nombre="azul"
+    si color==1:
+        nombre="rojo"
+    sea conteos=[]
+    para d de 0 a 268:
+        si hist[color][d]>0:
+            agrega(conteos,[d,hist[color][d]])
+    muestra [nombre,"aristas",total[color],"maximo",maximos[color],"en limite",alcanzan[color],"exceso",exceso[color],"histograma",conteos]
+exigir(exceso[0]==0 y exceso[1]==0,"libro prohibido")
+muestra "VALIDO: R(B_67,B_68) >= 271"
