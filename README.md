@@ -2,6 +2,8 @@
 
 Juan Luis Linares O. (ORCID https://orcid.org/0009-0007-6510-8409) · 26 December 2026 · S1N
 
+Spanish version: Ramsey270_es.pdf (source Ramsey270_es.tex) is the same note in Spanish, and LEEME.md is this page in Spanish.
+
 B_k is the book with k pages, that is, k triangles sharing an edge. This package gives a red/blue coloring of K_270 with no red B_67 and no blue B_68. With the upper bound R(B_{n-1}, B_n) <= 4n-1 of Rousseau and Sheehan (1978) this proves R(B_67, B_68) = 271, the case n = 68. The value was known to be 270 or 271.
 
 | File | Content |
